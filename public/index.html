@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGotThis</title>
+<meta name="description" content="IGotThis — open-source, free, self-hosted issue tracking for multi-product teams.">
+<style>
+  :root {
+    --brand: #0D9488;
+    --brand-deep: #0B5F58;
+    --bg: #ffffff;
+    --surface: #f6f7f8;
+    --ink: #1c1c1e;
+    --ink2: #55565a;
+    --hairline: #e5e5ea;
+    --link: #0D9488;
+    --on-brand: #ffffff;
+    --on-brand-soft: rgba(255,255,255,.8);
+    --code-bg: #101418;
+    --code-ink: #e6edf3;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131316;
+      --surface: #1c1c1f;
+      --ink: #f2f2f7;
+      --ink2: #a1a1a6;
+      --hairline: #2c2c2e;
+      --link: #5eead4;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 17px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang TC", "Noto Sans TC", "Noto Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    background: linear-gradient(160deg, var(--brand) 0%, var(--brand-deep) 100%);
+    color: var(--on-brand);
+    padding: clamp(28px, 6vw, 44px) 24px clamp(48px, 9vw, 80px);
+  }
+  .hero-inner { max-width: 720px; margin: 0 auto; }
+  .hero-top { display: flex; justify-content: flex-end; margin-bottom: clamp(20px, 5vw, 40px); }
+  .lang {
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(255,255,255,.14);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 10px;
+    padding: 7px 30px 7px 12px;
+    font: inherit;
+    font-size: .9rem;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+  }
+  .lang option { color: #1c1c1e; background: #fff; }
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(52px, 9vw, 64px);
+    height: clamp(52px, 9vw, 64px);
+    border-radius: 16px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.3);
+    font-size: clamp(1.5rem, 4vw, 1.8rem);
+    margin-bottom: clamp(18px, 4vw, 28px);
+  }
+  h1 {
+    font-size: clamp(2.2rem, 6.4vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .tagline {
+    font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+    color: var(--on-brand-soft);
+    max-width: 46ch;
+    margin: 0 0 clamp(24px, 5vw, 36px);
+    text-wrap: balance;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 13px 22px;
+    border-radius: 12px;
+    transition: transform .18s cubic-bezier(.16,1,.3,1), box-shadow .18s cubic-bezier(.16,1,.3,1);
+  }
+  .btn:hover { transform: translateY(-1px); }
+  @media (prefers-reduced-motion: reduce) { .btn, .btn:hover { transition: none; transform: none; } }
+  .btn-primary { background: #fff; color: var(--brand-deep); }
+  .btn-primary:hover { box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+  .btn-coffee { background: #FFDD00; color: #1c1c1e; }
+  .btn-coffee:hover { box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+  .btn-coffee[data-placeholder="true"] { opacity: .82; cursor: not-allowed; }
+
+  main { max-width: 720px; margin: 0 auto; padding: 8px 24px 72px; }
+  section { margin: clamp(48px, 9vw, 72px) 0 0; }
+  h2 {
+    font-size: 1.4rem;
+    letter-spacing: -0.01em;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  p { margin: 0 0 12px; color: var(--ink); }
+  .lede { color: var(--ink2); max-width: 62ch; }
+  a { color: var(--link); text-underline-offset: 3px; }
+
+  .highlights {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  .highlights li {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .highlights strong { display: block; margin-bottom: 4px; }
+  .highlights span { color: var(--ink2); font-size: .95rem; }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: 12px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font: 400 .92rem/1.6 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .license-box {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .license-box ul { margin: 8px 0 0; padding-left: 20px; }
+  .license-box li { margin: 0 0 6px; }
+  .license-ok { color: #0D9488; }
+  .license-no { color: #B4231F; }
+  @media (prefers-color-scheme: dark) { .license-ok { color: #5eead4; } .license-no { color: #ff8b85; } }
+
+  .demo-box {
+    border: 1.5px dashed var(--hairline);
+    border-radius: 14px;
+    padding: 24px 20px;
+    text-align: center;
+    color: var(--ink2);
+  }
+  .demo-badge {
+    display: inline-block;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: .85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  footer {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+    font-size: .85rem;
+    color: var(--ink2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+  footer a { color: var(--ink2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hero-inner">
+    <div class="hero-top">
+      <select class="lang" id="lang" aria-label="Language"></select>
+    </div>
+    <div class="mark" aria-hidden="true">✅</div>
+    <h1 data-i18n="h1">IGotThis</h1>
+    <p class="tagline" data-i18n="tagline">Open-source, free, self-hosted issue tracking for multi-product teams.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/almightyken0425/IGotThis-Impl-IssueSystem" data-i18n="cta_download">Download on GitHub</a>
+      <a class="btn btn-coffee" id="coffee-btn" href="#" data-placeholder="true" data-i18n="cta_coffee">☕ Buy Me a Coffee</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2 data-i18n="about_h">Why IGotThis</h2>
+    <p class="lede" data-i18n="about_p">A strict tree structure and exclusive binding keep every rollup trustworthy — no double counting, no silent gaps, across as many products as one team runs.</p>
+    <ul class="highlights">
+      <li><strong data-i18n="hl1_t">Trustworthy rollups</strong><span data-i18n="hl1_d">Strict containment, no duplicate counting.</span></li>
+      <li><strong data-i18n="hl2_t">Cross-product ordering</strong><span data-i18n="hl2_d">One shared sequence for all your work.</span></li>
+      <li><strong data-i18n="hl3_t">Full change history</strong><span data-i18n="hl3_d">Every field edit is kept, unbounded.</span></li>
+      <li><strong data-i18n="hl4_t">Your infrastructure</strong><span data-i18n="hl4_d">Self-hosted only — your data never leaves.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 data-i18n="start_h">Get started</h2>
+    <p class="lede" data-i18n="start_p">Clone the repo and follow the setup steps in the README — Node 22+, PostgreSQL 17.</p>
+    <pre>git clone https://github.com/almightyken0425/IGotThis-Impl-IssueSystem.git
+cd IGotThis-Impl-IssueSystem
+npm ci</pre>
+  </section>
+
+  <section>
+    <h2 data-i18n="license_h">License</h2>
+    <div class="license-box">
+      <p class="lede" data-i18n="license_p">Apache 2.0 with the Commons Clause. In plain terms:</p>
+      <ul>
+        <li><span class="license-ok" data-i18n="license_ok1">✓ Use, modify, and self-host freely — companies and individuals alike</span></li>
+        <li><span class="license-ok" data-i18n="license_ok2">✓ Keep it entirely for internal use, no fees</span></li>
+        <li><span class="license-no" data-i18n="license_no1">✕ Resell the software or offer it as a paid hosted service</span></li>
+      </ul>
+      <p><a href="https://github.com/almightyken0425/IGotThis/blob/main/LICENSE" data-i18n="license_link">Read the full license</a></p>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="support_h">Support the project</h2>
+    <p class="lede" data-i18n="support_p">IGotThis is free with no strings attached. If it's useful to you, a donation helps keep it maintained — entirely optional, never required.</p>
+  </section>
+
+  <section>
+    <h2 data-i18n="demo_h">Live demo</h2>
+    <div class="demo-box">
+      <span class="demo-badge" data-i18n="demo_badge">Coming soon</span>
+      <p data-i18n="demo_p">A hosted demo instance is planned for a future update.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Kai Yun Chio.</span>
+  <a href="https://github.com/almightyken0425/IGotThis" data-i18n="footer_repo">Product repo</a>
+  <a href="https://github.com/almightyken0425/IGotThis/blob/main/LICENSE" data-i18n="footer_license">License</a>
+</footer>
+
+<script>
+const I18N = {
+  "en": { name: "English",
+    h1: "IGotThis",
+    title_suffix: "Open Source",
+    tagline: "Open-source, free, self-hosted issue tracking for multi-product teams.",
+    cta_download: "Download on GitHub",
+    cta_coffee: "☕ Buy Me a Coffee",
+    about_h: "Why IGotThis",
+    about_p: "A strict tree structure and exclusive binding keep every rollup trustworthy — no double counting, no silent gaps, across as many products as one team runs.",
+    hl1_t: "Trustworthy rollups", hl1_d: "Strict containment, no duplicate counting.",
+    hl2_t: "Cross-product ordering", hl2_d: "One shared sequence for all your work.",
+    hl3_t: "Full change history", hl3_d: "Every field edit is kept, unbounded.",
+    hl4_t: "Your infrastructure", hl4_d: "Self-hosted only — your data never leaves.",
+    start_h: "Get started",
+    start_p: "Clone the repo and follow the setup steps in the README — Node 22+, PostgreSQL 17.",
+    license_h: "License",
+    license_p: "Apache 2.0 with the Commons Clause. In plain terms:",
+    license_ok1: "✓ Use, modify, and self-host freely — companies and individuals alike",
+    license_ok2: "✓ Keep it entirely for internal use, no fees",
+    license_no1: "✕ Resell the software or offer it as a paid hosted service",
+    license_link: "Read the full license",
+    support_h: "Support the project",
+    support_p: "IGotThis is free with no strings attached. If it's useful to you, a donation helps keep it maintained — entirely optional, never required.",
+    demo_h: "Live demo",
+    demo_badge: "Coming soon",
+    demo_p: "A hosted demo instance is planned for a future update.",
+    footer_repo: "Product repo",
+    footer_license: "License" },
+  "zh-Hant": { name: "繁體中文",
+    h1: "IGotThis",
+    title_suffix: "開源工單系統",
+    tagline: "開源、免費、自架的多產品工單系統。",
+    cta_download: "前往 GitHub 下載",
+    cta_coffee: "☕ 請我喝杯咖啡",
+    about_h: "為什麼選 IGotThis",
+    about_p: "嚴格樹狀結構加獨佔綁定，讓每一筆彙總都可信：不重複計算、不悄悄漏算，多產品並行也一樣。",
+    hl1_t: "彙總可信", hl1_d: "嚴格容器歸屬，不重複計算。",
+    hl2_t: "跨產品排序", hl2_d: "一張共用順序表管全部工作。",
+    hl3_t: "完整變更歷史", hl3_d: "每次欄位異動都保留，不設上限。",
+    hl4_t: "資料主權", hl4_d: "只支援自架，資料不離開你的環境。",
+    start_h: "開始使用",
+    start_p: "clone repo 後依 README 設定，需要 Node 22 以上與 PostgreSQL 17。",
+    license_h: "授權條款",
+    license_p: "Apache 2.0 加 Commons Clause，白話講：",
+    license_ok1: "✓ 可自由使用、修改、自架，公司或個人都適用",
+    license_ok2: "✓ 內部使用完全免費",
+    license_no1: "✕ 不能轉售本軟體，或拿去架站對外收費",
+    license_link: "閱讀完整授權條款",
+    support_h: "支持這個專案",
+    support_p: "IGotThis 完全免費、不綁條件。如果對你有幫助，歡迎捐款贊助維護，純自願，不是必要條件。",
+    demo_h: "線上 Demo",
+    demo_badge: "即將推出",
+    demo_p: "Demo 環境規劃在後續更新中提供。",
+    footer_repo: "產品 repo",
+    footer_license: "授權條款" }
+};
+
+function resolveLocale(tag) {
+  if (!tag) return "en";
+  if (I18N[tag]) return tag;
+  if (tag.startsWith("zh")) return "zh-Hant";
+  const primary = tag.split("-")[0];
+  return I18N[primary] ? primary : "en";
+}
+
+function apply(lang) {
+  const t = I18N[lang] || I18N.en;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const v = t[el.getAttribute("data-i18n")];
+    if (v) el.textContent = v;
+  });
+  document.documentElement.lang = lang;
+  document.title = "IGotThis — " + t.title_suffix;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+}
+
+const picker = document.getElementById("lang");
+Object.keys(I18N).forEach(code => {
+  const o = document.createElement("option");
+  o.value = code;
+  o.textContent = I18N[code].name;
+  picker.appendChild(o);
+});
+let initial = "en";
+try { initial = localStorage.getItem("lang") || resolveLocale(navigator.language); } catch (e) { initial = resolveLocale(navigator.language); }
+if (!I18N[initial]) initial = "en";
+picker.value = initial;
+apply(initial);
+picker.addEventListener("change", () => apply(picker.value));
+
+const coffeeBtn = document.getElementById("coffee-btn");
+coffeeBtn.addEventListener("click", (e) => {
+  if (coffeeBtn.dataset.placeholder === "true") {
+    e.preventDefault();
+    alert("Buy Me a Coffee link not set up yet.");
+  }
+});
+</script>
+</body>
+</html>
